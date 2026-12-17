@@ -229,7 +229,7 @@ a.t {
     bottom: calc(var(--pad) + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     color: var(--faint);
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.12em;
 }
@@ -256,4 +256,17 @@ a.t {
         transparent 1px,
         transparent 3px
     );
+}
+
+/* Once the WebGL layer is running it mirrors the photo past its edges to
+   fill the screen, so the fallback layers and the edge fade aren't needed.
+   Without WebGL (or with reduced motion) the blurred fill still applies. */
+.extended .bg,
+.extended .bg-fill {
+    display: none;
+}
+
+.extended .ripple {
+    -webkit-mask-image: none;
+    mask-image: none;
 }

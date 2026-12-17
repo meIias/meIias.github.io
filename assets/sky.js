@@ -350,11 +350,10 @@
                     g += (d / r) * env * cos(r * k - phase);
                 }
                 vec2 uv = (px + g * refract - rect.xy) / rect.zw;
-                if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
-                    gl_FragColor = vec4(0.0);
-                    return;
-                }
-                vec3 c = texture2D(img, uv).rgb;
+                // Past the photo's edges, continue it as a mirror image, so
+                // it extends seamlessly to fill any screen shape (no bars).
+                vec2 m = abs(mod(uv + 1.0, 2.0) - 1.0);
+                vec3 c = texture2D(img, m).rgb;
                 c += (g.x * 0.7 - g.y) * shine;
                 gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
             }`;
@@ -542,8 +541,9 @@
 
             resize();
             canvas.style.display = "block";
-            const bg = document.querySelector(".bg");
-            if (bg) bg.style.visibility = "hidden";
+            // The canvas now covers the whole screen by itself; drop the
+            // CSS photo, blurred fill and edge feathering (see sky.css).
+            document.body.classList.add("extended");
             splitText();
             // Splitting into per-letter spans can nudge word widths, so lay
             // the sky out again (this also re-measures the letters).
